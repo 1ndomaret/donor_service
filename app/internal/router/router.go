@@ -30,6 +30,7 @@ func Register(e *echo.Echo,
 	private.GET("/donor-matches/", donorMatchHandler.GetByRequesterID)
 	private.PATCH("/donor-matches/:id/accept", donorMatchHandler.Accept)
 	private.PATCH("/donor-matches/:id/decline", donorMatchHandler.Decline)
+	private.GET("/donations", donationHandler.FindAll)
 	private.POST("/donations", donationHandler.Create)
 	private.PATCH("/donations/:id/complete", donationHandler.Completed)
 
