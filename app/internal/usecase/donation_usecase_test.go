@@ -62,6 +62,18 @@ func (m *MockDonationRepository) Completed(
 	return args.Error(0)
 }
 
+func (m *MockDonationRepository) GetByRequesterID(
+	ctx context.Context,
+	requesterID uuid.UUID,
+) ([]entity.Donation, error) {
+	args := m.Called(
+		ctx,
+		requesterID,
+	)
+	var donations []entity.Donation
+	return donations, args.Error(0)
+}
+
 // ============================================================
 // MOCK DONOR MATCH REPOSITORY
 // ============================================================
@@ -135,7 +147,7 @@ func (m *MockDonorMatchRepository) UpdateStatus(
 	return args.Error(0)
 }
 
-func (m *MockDonorMatchRepository) GetByRequesterID(
+func (m *MockDonorMatchRepository) GetByDonorID(
 	ctx context.Context,
 	requesterID uuid.UUID,
 ) ([]entity.DonorMatch, error) {
@@ -251,6 +263,14 @@ func (m *MockBloodRequestRepository) GetPendingReqs(
 	}
 
 	return args.Get(0).([]entity.BloodRequest), args.Error(1)
+}
+func (m *MockBloodRequestRepository) Complete(
+	ctx context.Context,
+	userID uuid.UUID,
+	bloodRequestID uuid.UUID,
+) error {
+	args := m.Called(ctx, userID, bloodRequestID)
+	return args.Error(0)
 }
 
 // ============================================================
@@ -975,6 +995,16 @@ func TestDonationUsecase_Completed_Success(t *testing.T) {
 			donationID,
 			requesterID,
 			mock.AnythingOfType("time.Time"),
+		).
+		Return(nil).
+		Once()
+
+	bloodReqRepo.
+		On(
+			"Complete",
+			mock.Anything,
+			requesterID,
+			bloodRequestID,
 		).
 		Return(nil).
 		Once()
